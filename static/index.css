@@ -1,0 +1,103 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+:root {
+    --bg-dark: #0f0a1e;        /* Fond très sombre (violet nuit) 
+    --card-bg: #1a142d;        /* Fond des cartes 
+    --accent-purple: #8b5cf6;  /* Violet néon 
+    --accent-cyan: #06b6d4;    /* Cyan néon 
+    --accent-pink: #ec4899;    /* Rose néon 
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border-color: rgba(255, 255, 255, 0.05);
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    margin: 0;
+}
+
+/* --- Navigation --- 
+.navbar {
+    background-color: rgba(26, 20, 45, 0.8) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.navbar-brand {
+    color: var(--accent-cyan) !important;
+    letter-spacing: 1px;
+}
+
+/* --- Cards --- 
+.card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 16px !important;
+    color: var(--text-main);
+}
+
+.card-stat {
+    position: relative;
+    overflow: hidden;
+    border-left: none !important;
+}
+
+/* Effet de lueur sous les stats 
+.card-stat::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 4px;
+    background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+}
+
+.stat-blue::after { background: var(--accent-cyan); }
+.stat-red::after { background: var(--accent-pink); }
+
+/* --- Table --- 
+.table-card {
+    background: var(--card-bg);
+}
+
+.table {
+    color: var(--text-main) !important;
+}
+
+.table thead th {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+    color: var(--text-muted) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.table tbody td {
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.badge-cat {
+    background: rgba(139, 92, 246, 0.1) !important;
+    color: var(--accent-purple) !important;
+    border: 1px solid var(--accent-purple);
+}
+
+/* --- Inputs & Buttons --- 
+.form-control, .form-select {
+    background-color: rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid var(--border-color) !important;
+    color: white !important;
+}
+
+.form-control:focus {
+    border-color: var(--accent-purple) !important;
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.3) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)) !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+}
+
+/* --- IA Predictions Cards --- 
+.border-primary { border: 1px solid var(--accent-cyan) !important; background: rgba(6, 182, 212, 0.05) !important; }
+.border-success { border: 1px solid var(--accent-purple) !important; background: rgba(139, 92, 246, 0.05) !important; } */

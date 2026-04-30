@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Eco-Tracker Pro</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --eco-green: #27ae60;
+            --eco-blue: #2980b9;
+            --eco-red: #e74c3c;
+            --bg-light: #f4f7f6;
+        }
+
+        body { 
+            background-color: var(--bg-light);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden; /* Évite le scroll horizontal parasite */
+        }
+
+        .navbar {
+            background-color: #212529;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Cartes de statistiques */
+        .card-stat { 
+            border: none; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+            border-left: 5px solid var(--eco-green);
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        .stat-blue { border-left-color: var(--eco-blue); }
+        .stat-red { border-left-color: var(--eco-red); }
+
+        /* Blocs IA - Adaptabilité */
+        .ia-card {
+            border-radius: 12px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .border-ia-simple { border-left: 4px solid var(--eco-blue) !important; }
+        .border-ia-double { border-left: 4px solid var(--eco-green) !important; }
+
+        /* Optimisation Tableaux Mobiles */
+        .table-card { 
+            background: white; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+            border: none;
+        }
+        
+        .table thead th {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Graphique Responsive */
+        .chart-container {
+            position: relative;
+            height: 300px; /* Hauteur fixe par défaut */
+            width: 100%;
+        }
+
+        /* Media Queries pour la finesse du responsive */
+        @media (max-width: 768px) {
+            h2 { font-size: 1.5rem; }
+            .chart-container { height: 250px; } /* Un peu plus petit sur mobile */
+            .card-stat h3 { font-size: 1.4rem; }
+            .btn-new-entry { width: 100%; margin-top: 15px; } /* Bouton plein écran sur petit mobile */
+            .header-flex { flex-direction: column; align-items: flex-start !important; }
+        }
+
+        .badge-cat { 
+            background-color: #e8f5e9; 
+            color: #2e7d32; 
+            font-weight: 600;
+        }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-tree-fill me-2 text-success"></i>ECO-TRACKER
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mb-5 px-3 px-md-4">
+        <div class="d-flex header-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Rapport d'Analyses</h2>
+                <p class="text-muted small mb-0">Données écologiques et prédictions IA</p>
+            </div>
+            <a href="/" class="btn btn-dark rounded-pill px-4 shadow-sm btn-new-entry">
+                <i class="bi bi-plus-lg me-2"></i>Nouvelle saisie
+            </a>
+        </div>
+
+        <div class="row g-3 g-md-4 mb-5">
+            <div class="col-12 col-md-4">
+                <div class="card card-stat p-3">
+                    <small class="text-muted text-uppercase fw-bold small">Observations</small>
+                    <h3 class="mb-0 fw-bold">{{ observations|length if observations else 0 }}</h3>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card card-stat p-3 stat-blue">
+                    <small class="text-muted text-uppercase fw-bold small">Animaux Recensés</small>
+                    <h3 class="mb-0 fw-bold">{{ observations|sum(attribute='quantite') if observations else 0 }}</h3>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card card-stat p-3 stat-red">
+                    <small class="text-muted text-uppercase fw-bold small">Pays Couverts</small>
+                    <h3 class="mb-0 fw-bold">{{ observations|map(attribute='pays')|unique|list|length if observations else 0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-lg-8">
+                <div class="card p-3 p-md-4 h-100 border-0 shadow-sm" style="border-radius: 15px;">
+                    <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-graph-up me-2 text-primary"></i>Tendance des Populations</h5>
+                    <div class="chart-container">
+                        <canvas id="evolutionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-lg-4">
+                <div class="row g-3 h-100">
+                    <div class="col-12 col-sm-6 col-lg-12">
+                        <div class="card p-3 p-md-4 ia-card border-ia-simple shadow-sm bg-white h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                    <i class="bi bi-cpu text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.7rem;">IA : Régression Simple</small>
+                                    <h3 class="text-primary mb-0 fw-bold">{{ pred_simple if pred_simple else 'N/A' }}</h3>
+                                </div>
+                            </div>
+                            <p class="small text-muted mb-0 mt-2 d-none d-md-block">Tendance linéaire basée sur le temps.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 col-sm-6 col-lg-12">
+                        <div class="card p-3 p-md-4 ia-card border-ia-double shadow-sm bg-white h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="bg-success bg-opacity-10 p-2 rounded me-3">
+                                    <i class="bi bi-lightning-auto text-success fs-4"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.7rem;">IA : Régression Double</small>
+                                    <h3 class="text-success mb-0 fw-bold">{{ pred_double if pred_double else 'N/A' }}</h3>
+                                </div>
+                            </div>
+                            <p class="small text-muted mb-0 mt-2 d-none d-md-block">Analyse croisée Temps + Catégories.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card table-card border-0 shadow-sm">
+            <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-list-stars me-2 text-warning"></i>Registre</h5>
+                <span class="badge bg-light text-dark d-none d-sm-inline">{{ observations|length }} entrées</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3 ps-md-4">Date</th>
+                            <th>Espèce</th>
+                            <th class="d-none d-md-table-cell">Catégorie</th>
+                            <th>Pays</th>
+                            <th>État</th>
+                            <th class="text-end pe-3 pe-md-4">Qté</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obs in observations %}
+                        <tr>
+                            <td class="ps-3 ps-md-4 text-nowrap"><small class="text-muted">{{ obs.date_soumission.strftime('%d/%m/%Y') }}</small></td>
+                            <td><span class="fw-bold text-dark">{{ obs.espece }}</span></td>
+                            <td class="d-none d-md-table-cell"><span class="badge badge-cat rounded-pill">{{ obs.categorie }}</span></td>
+                            <td><span class="text-nowrap"><i class="bi bi-geo-alt text-danger small"></i> {{ obs.pays }}</span></td>
+                            <td>
+                                {% if obs.etat_sante == 'Sain' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10 px-2 px-md-3">Sain</span>
+                                {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-10 px-2 px-md-3">{{ obs.etat_sante }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3 pe-md-4 fw-bold">x{{ obs.quantite }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Aucune donnée disponible.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('evolutionChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: {{ labels|tojson if labels else '[]' }},
+                    datasets: [{
+                        label: 'Quantité',
+                        data: {{ data_quantite|tojson if data_quantite else '[]' }},
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#27ae60',
+                        pointBorderWidth: 2,
+                        pointRadius: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

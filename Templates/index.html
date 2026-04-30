@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saisie - Eco-Tracker Pro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --paynes-gray: #334155;
+            --slate-600: #475569;
+            --bg-soft-blue: #f8fafc;
+            --border-color: rgba(0, 0, 0, 0.06);
+            --input-focus: rgba(16, 185, 129, 0.15);
+        }
+
+        body { 
+            background-color: var(--bg-soft-blue); 
+            font-family: 'Inter', sans-serif; 
+            color: var(--paynes-gray);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .navbar-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Navbar Style */
+        .navbar { 
+            background-color: #ffffff !important; 
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+        .navbar-brand { 
+            color: var(--paynes-gray) !important; 
+            font-weight: 800; 
+            font-size: 1.25rem;
+        }
+        .navbar-brand i { color: var(--emerald); }
+        .nav-link { 
+            font-weight: 500; 
+            color: var(--slate-600) !important;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+        }
+        .nav-link.active { color: var(--emerald) !important; }
+
+        /* Header & Breadcrumb */
+        .page-header {
+            padding: 3rem 0 2rem 0;
+        }
+        .breadcrumb { font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .breadcrumb-item a { color: var(--emerald); text-decoration: none; font-weight: 500; }
+
+        /* Main Card */
+        .card-saas { 
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .form-label { 
+            font-weight: 600; 
+            font-size: 0.875rem;
+            color: var(--paynes-gray); 
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modern Inputs */
+        .input-group-text {
+            background-color: transparent;
+            border-right: none;
+            color: var(--slate-600);
+            padding-left: 1.25rem;
+        }
+        .form-control, .form-select { 
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-group > .form-control, .input-group > .form-select {
+            border-left: none;
+            padding-left: 0.5rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 4px var(--input-focus);
+            color: var(--paynes-gray);
+        }
+
+        /* Buttons */
+        .btn-submit { 
+            background-color: var(--emerald); 
+            border: none; 
+            color: white;
+            font-weight: 600; 
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-submit:hover { 
+            background-color: var(--emerald-dark); 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        /* Labels required indicator */
+        .required::after {
+            content: " *";
+            color: var(--emerald);
+        }
+
+        @media (max-width: 768px) {
+            .page-header { text-align: center; padding: 2rem 0; }
+            .card-saas { border-radius: 0; border-left: none; border-right: none; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="bi bi-shield-check-fill me-2"></i>ECO-TRACKER
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="/">Saisie</a></li>
+                <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <header class="page-header text-center text-md-start">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb justify-content-center justify-content-md-start">
+                <li class="breadcrumb-item"><a href="#">Registre</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Nouvelle entrée</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold">Nouvelle Observation</h1>
+        <p class="text-muted">Enregistrez les données fauniques collectées sur le terrain.</p>
+    </header>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card card-saas p-4 p-md-5 mb-5">
+                <form action="/submit" method="POST">
+                    <div class="row g-4">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="espece">Nom de l'espèce</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="espece" name="espece" placeholder="Ex: Panthère des neiges" required aria-label="Nom de l'espèce">
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="categorie">Catégorie</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                                <select class="form-select" id="categorie" name="categorie" required aria-label="Catégorie d'espèce">
+                                    {% for cat in categories %}
+                                    <option value="{{ cat }}">{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="pays">Zone d'observation (Pays)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                <select class="form-select" id="pays" name="pays" required aria-label="Pays de l'observation">
+                                    <option value="" selected disabled>Sélectionner le territoire...</option>
+                                    {% for p in pays %}
+                                    <option value="{{ p }}">{{ p }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label required" for="quantite">Quantité</label>
+                                    <input type="number" class="form-control" id="quantite" name="quantite" min="1" value="1" required aria-label="Quantité observée">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="etat_sante">État de santé</label>
+                                    <select class="form-select" id="etat_sante" name="etat_sante" aria-label="État de santé">
+                                        <option value="Sain">Sain</option>
+                                        <option value="Blessé">Blessé</option>
+                                        <option value="Malade">Malade</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="commentaire">Notes de terrain additionnelles</label>
+                            <textarea class="form-control" id="commentaire" name="commentaire" rows="4" placeholder="Décrivez le comportement ou l'environnement immédiat..." aria-label="Notes de terrain"></textarea>
+                        </div>
+
+                        <div class="col-12 pt-3">
+                            <button type="submit" class="btn btn-submit w-100 shadow-sm">
+                                <i class="bi bi-cloud-arrow-up-fill me-2"></i>
+                                Transmettre au registre scientifique
+                            </button>
+                            <p class="text-center text-muted mt-3 small">
+                                <i class="bi bi-info-circle me-1"></i> 
+                                Vos données seront géolocalisées et horodatées automatiquement.
+                            </p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
