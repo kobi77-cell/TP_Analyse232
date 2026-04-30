@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
@@ -6,12 +7,28 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///reserve.db'
+
+# --- CONFIGURATION EXCLUSIVE POSTGRESQL (NEON) ---
+# On récupère l'URL directement depuis les variables d'environnement de Vercel
+uri = os.getenv("DATABASE_URL")
+
+if uri and uri.startswith("postgres://"):
+    # Neon/Heroku utilisent postgres://, mais SQLAlchemy exige postgresql://
+    uri = uri.replace("postgres://", "postgresql://", 1)
+
+if not uri:
+    raise RuntimeError("ERREUR : La variable DATABASE_URL est absente. La base de données n'est pas configurée.")
+
+app.config['SQLALCHEMY_DATABASE_URI'] = uri
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = 'dev_key_secret'
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 
+# Initialisation de la base de données
 db = SQLAlchemy(app)
+# Flask-Migrate pour gérer les évolutions de la BD Neon
+migrate = Migrate(app, db)
 
+# --- MODÈLE ---
 class Observation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     espece = db.Column(db.String(100), nullable=False)
@@ -22,7 +39,7 @@ class Observation(db.Model):
     date_soumission = db.Column(db.DateTime, default=datetime.utcnow)
     commentaire = db.Column(db.Text)
 
-migrate = Migrate(app, db)
+# --- ROUTES ---
 
 @app.route('/')
 def index():
@@ -45,55 +62,43 @@ def submit():
         db.session.commit()
         return redirect(url_for('dashboard'))
     except Exception as e:
-        return f"Erreur : {e}", 400
+        db.session.rollback()
+        return f"Erreur lors de l'enregistrement sur PostgreSQL : {e}", 400
 
 @app.route('/dashboard')
 def dashboard():
+    # Récupération des données depuis Postgres
     observations = Observation.query.order_by(Observation.date_soumission.asc()).all()
     
-    # --- PRÉPARATION DES DONNÉES POUR LES GRAPHIQUES ---
     labels = [obs.date_soumission.strftime('%d/%m') for obs in observations]
     data_quantite = [obs.quantite for obs in observations]
     
-    # --- RÉGRESSIONS ---
     prediction_simple = 0
     prediction_double = 0
 
-    
     if len(observations) > 2:
-        # X = Temps (index), Y = Quantité
         X = np.array(range(len(observations))).reshape(-1, 1)
         y = np.array(data_quantite)
 
-        # 1. Régression Linéaire Simple (Temps -> Quantité)
+        # Régression Linéaire Simple
         model_simple = LinearRegression().fit(X, y)
         prediction_simple = model_simple.predict([[len(observations)]])[0]
 
-        # 2. Régression Double/Multiple (Temps + Catégorie encodée -> Quantité)
-        # Mapping simple des catégories en nombres pour l'exemple
+        # Régression Double
         cat_mapping = {"Vertébré": 1, "Invertébré": 2, "Aquatique": 3, "Insecte": 4}
         X_double = np.array([[i, cat_mapping.get(obs.categorie, 0)] for i, obs in enumerate(observations)])
         
         model_double = LinearRegression().fit(X_double, y)
-        # Prédiction pour le prochain point avec la catégorie du dernier élément
         last_cat = cat_mapping.get(observations[-1].categorie, 0)
         prediction_double = model_double.predict([[len(observations), last_cat]])[0]
 
     return render_template('dashboard.html', 
-                           # On ajoute list() autour de reversed()
                            observations=list(reversed(observations)), 
                            labels=labels, 
                            data_quantite=data_quantite,
                            pred_simple=round(prediction_simple, 2),
                            pred_double=round(prediction_double, 2))
-    # return render_template('dashboard.html', 
-    #                        observations=reversed(observations), 
-    #                        labels=labels, 
-    #                        data_quantite=data_quantite,
-    #                        pred_simple=round(prediction_simple, 2),
-    #                        pred_double=round(prediction_double, 2))
 
+# Point d'entrée pour Vercel
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True) 
+    app.run()
